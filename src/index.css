@@ -1,0 +1,81 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: forest --default;
+}
+
+@theme {
+  --font-dev: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- macOS-style modal animation ---------- */
+@keyframes mac-open {
+  0%   { opacity: 0; transform: translateY(35vh) scale(0.25, 0.08); }
+  55%  { opacity: 1; transform: translateY(-6px) scale(1.02, 1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes mac-close {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(35vh) scale(0.25, 0.08); }
+}
+
+@keyframes mac-backdrop-in {
+  from { background-color: transparent; }
+  to   { background-color: oklch(0% 0 0 / 40%); }
+}
+
+@keyframes mac-backdrop-out {
+  from { background-color: oklch(0% 0 0 / 40%); }
+  to   { background-color: transparent; }
+}
+
+.mac-modal {
+  transition: none; /* disable daisyUI's own transitions so they don't fight ours */
+}
+
+.mac-modal .modal-box {
+  transition: none;
+  translate: none;
+  scale: 1;
+  opacity: 1;
+  transform-origin: 50% 100%;
+  will-change: auto; 
+}
+
+.mac-modal[open] {
+  animation: mac-backdrop-in 0.3s ease-out;
+}
+
+.mac-modal[open] .modal-box {
+  animation: mac-open 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* closing state (must stay below the open rules) */
+.mac-modal.is-closing[open] {
+  animation: mac-backdrop-out 0.3s ease-in forwards;
+}
+
+.mac-modal.is-closing[open] .modal-box {
+  animation: mac-close 0.35s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-modal,
+  .mac-modal .modal-box {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.page-enter {
+  animation: page-enter 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
