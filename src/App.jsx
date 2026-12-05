@@ -5,7 +5,9 @@ import Singup from "./components/Singup";
 import { Provider } from "react-redux";
 import appStore from "./utils/appStore";
 import Explore from "./components/Explore"
-import Search from "./components/Search"
+import { EditProfile } from "./components/EditProfile";
+import Friends from "./components/Friends";
+import Profile from "./components/Profile";
 
 export default function App() {
   return (
@@ -17,7 +19,9 @@ export default function App() {
 
             <Route index element={<Navigate to="/explore" replace />} />
             <Route path="explore" element={<Explore/>}></Route>
-            <Route path="search" element={<Search/>}></Route>
+            <Route path="profile/edit" element={<EditProfile/>}></Route>
+            <Route path="friends" element={<Friends/>}></Route>
+            <Route path="profile" element={<Profile/>}></Route>
 
           </Route>
 

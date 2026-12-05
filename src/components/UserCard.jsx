@@ -21,7 +21,7 @@ const UserCard = ({ user, depth = 0 }) => {
     if (sheetRef.current) sheetRef.current.inert = !expanded;
   }, [expanded]);
 
-  // peeche wale cards par click ya Tab focus nahi hona chahiye
+
   useEffect(() => {
     if (cardRef.current) cardRef.current.inert = depth > 0;
   }, [depth]);

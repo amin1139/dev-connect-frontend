@@ -1,5 +1,10 @@
+import { useState } from "react";
+import axios from "axios";
+import { Link, useNavigate } from "react-router";
 import AuthLayout, { Field } from "./AuthLayout";
-import { Link } from "react-router";
+import { validateSignUp } from "../utils/validation";
+import { BASE_URL } from "../utils/constants";
+
 
 const points = [
   [20, 260],
@@ -123,7 +128,63 @@ function MeshArt() {
 
 const genders = ["Male", "Female", "Other"];
 
+const initialForm = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  age: "",
+  gender: "",
+};
+
 export default function Signup() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    const key = e.target.name || e.target.id;
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+    setErrors((prev) => ({ ...prev, [key]: "" })); 
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setServerError("");
+
+    const { errors: validationErrors, isValid } = validateSignUp(form);
+    setErrors(validationErrors);
+    if (!isValid) return;
+
+    try {
+      setLoading(true);
+      await axios.post(
+        `${BASE_URL}/signup`,
+        {
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          email: form.email.trim(),
+          password: form.password, // password trim nahi karte
+          age: Number(form.age),
+          gender: form.gender,
+        },
+        { withCredentials: true },
+      );
+      navigate("/login");
+    } catch (err) {
+      const data = err.response?.data;
+      setServerError(
+        typeof data === "string" ? data : data?.message || "Something went wrong",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  console.log(setErrors)
+
   return (
     <AuthLayout>
       <div className="relative flex min-h-screen items-center">
@@ -140,22 +201,25 @@ export default function Signup() {
               your peers.
             </h1>
 
-            <form
-              className="mt-7 space-y-4"
-              onSubmit={(e) => e.preventDefault()}
-            >
+            <form className="mt-7 space-y-4" onSubmit={handleSubmit} noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="First Name"
                   id="firstName"
                   type="text"
                   placeholder="Harry"
+                  value={form.firstName}
+                  onChange={handleChange}
+                  error={errors.firstName}
                 />
                 <Field
                   label="Last Name"
                   id="lastName"
                   type="text"
                   placeholder="Potter"
+                  value={form.lastName}
+                  onChange={handleChange}
+                  error={errors.lastName}
                 />
               </div>
 
@@ -165,12 +229,18 @@ export default function Signup() {
                   id="email"
                   type="email"
                   placeholder="dev@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  error={errors.email}
                 />
                 <Field
                   label="Password"
                   id="password"
                   type="password"
                   placeholder="••••••••"
+                  value={form.password}
+                  onChange={handleChange}
+                  error={errors.password}
                 />
               </div>
 
@@ -181,6 +251,9 @@ export default function Signup() {
                   type="number"
                   min="18"
                   placeholder="24"
+                  value={form.age}
+                  onChange={handleChange}
+                  error={errors.age}
                 />
 
                 <fieldset>
@@ -194,6 +267,8 @@ export default function Signup() {
                           type="radio"
                           name="gender"
                           value={g.toLowerCase()}
+                          checked={form.gender === g.toLowerCase()}
+                          onChange={handleChange}
                           className="peer sr-only"
                         />
                         <span className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 px-4 py-[11px] text-[15px] leading-none text-slate-200 transition peer-checked:border-cyan-300 peer-checked:bg-cyan-400/10 peer-checked:shadow-[0_0_14px_-2px_rgba(34,211,238,0.6)] peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400/50">
@@ -203,14 +278,22 @@ export default function Signup() {
                       </label>
                     ))}
                   </div>
+                  {errors.gender && (
+                    <p className="mt-1 text-sm text-red-400">{errors.gender}</p>
+                  )}
                 </fieldset>
               </div>
 
+              {serverError && (
+                <p className="text-center text-sm text-red-400">{serverError}</p>
+              )}
+
               <button
                 type="submit"
-                className="mt-2 w-full rounded-full border border-cyan-400/50 bg-gradient-to-r from-blue-600/80 via-indigo-600/80 to-violet-600/80 py-3.5 text-[15px] text-white shadow-[0_0_30px_-6px_rgba(99,102,241,0.7)] transition hover:brightness-110"
+                disabled={loading}
+                className="mt-2 w-full rounded-full border border-cyan-400/50 bg-gradient-to-r from-blue-600/80 via-indigo-600/80 to-violet-600/80 py-3.5 text-[15px] text-white shadow-[0_0_30px_-6px_rgba(99,102,241,0.7)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Join or Establish Connection
+                {loading ? "Joining..." : "Join or Establish Connection"}
               </button>
             </form>
             <p className="mt-5 text-center text-[15px] text-slate-400">

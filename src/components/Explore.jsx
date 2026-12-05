@@ -2,33 +2,45 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { addFeed } from "../utils/exploreSlice";
-import UserCard from "./UserCard";
+import { addFeed, removeFeedUser, addMoreFeed } from "../utils/exploreSlice";
 import CardStack from "./CardStack";
+import { BASE_URL } from "../utils/constants";
 
 const Explore = () => {
   const feed = useSelector((store) => store.explore);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
-  const getFeed = useCallback(async () => {
-    try {
-      const res = await axios.get("http://localhost:3000/feed", {
-        withCredentials: true,
-      });
-      const users = Array.isArray(res.data) ? res.data : res.data?.data;
-      dispatch(addFeed(users ?? []));
-    } catch (err) {
-      if (err.response?.status === 401) navigate("/login");
-      else setError(err.response?.data?.message || "Could not load feed");
-    }
-  }, [dispatch, navigate]);
+  const getFeed = useCallback(
+    async (more = false) => {
+      try {
+        const res = await axios.get(`${BASE_URL}/feed`, {
+          withCredentials: true,
+        });
+        const users = Array.isArray(res.data) ? res.data : res.data?.data;
+
+        dispatch(more ? addMoreFeed(users ?? []) : addFeed(users ?? []));
+      } catch (err) {
+        if (err.response?.status === 401) navigate("/login");
+        else if (!more)
+          setError(err.response?.data?.message || "Could not load feed");
+      }
+    },
+    [dispatch, navigate],
+  );
 
   useEffect(() => {
     if (feed || error) return;
     getFeed();
   }, [feed, error, getFeed]);
+
+  const feedLength = feed?.length;
+
+  useEffect(() => {
+    if (feedLength === 3) getFeed(true);
+  }, [feedLength, getFeed]);
 
   if (error) {
     return (
@@ -57,11 +69,34 @@ const Explore = () => {
     );
   }
 
+  const sendRequest = async (status, userId) => {
+    if (sending) return; // double call se bachne ke liye
+    try {
+      setSending(true);
+      await axios.post(
+        `${BASE_URL}/requests/${status}/${userId}`,
+        {},
+        { withCredentials: true },
+      );
+      dispatch(removeFeedUser(userId));
+    } catch (err) {
+      if (err.response?.status === 401) navigate("/login");
+      else console.log(err.response?.data?.message || err.message);
+    } finally {
+      setSending(false); // success ho ya error, button wapas enable
+    }
+  };
+
   const currentUser = feed[0];
 
   return (
     <div className="h-full p-3 sm:p-4">
-      <CardStack users={feed} />
+      <CardStack
+        users={feed}
+        disabled={sending}
+        onLike={() => sendRequest("interested", currentUser._id)}
+        onPass={() => sendRequest("ignored", currentUser._id)}
+      />
     </div>
   );
 };

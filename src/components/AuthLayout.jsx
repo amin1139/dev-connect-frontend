@@ -1,13 +1,22 @@
 export const inputClass =
   "w-full rounded-lg border border-white/15 bg-white/[0.02] px-4 py-3 text-[15px] text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20";
 
-export function Field({ label, id, className = "", ...props }) {
+export function Field({ label, id, error, className = "", ...props }) {
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-2 block text-[15px] text-slate-200">
         {label}
       </label>
-      <input id={id} name={id} className={inputClass} {...props} />
+      <input
+        id={id}
+        name={id}
+        aria-invalid={!!error}
+        className={`${inputClass} ${
+          error ? "border-red-400/70 focus:border-red-400 focus:ring-red-400/20" : ""
+        }`}
+        {...props}
+      />
+      {error && <p className="mt-1.5 text-sm text-red-400">{error}</p>}
     </div>
   );
 }

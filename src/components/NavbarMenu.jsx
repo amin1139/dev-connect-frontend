@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { User, Settings, LogOut } from "lucide-react";
+import { User, Settings, LogOut, Edit } from "lucide-react";
 
 function NavbarMenu({ onLogoutClick }) {
   return (
@@ -15,9 +15,9 @@ function NavbarMenu({ onLogoutClick }) {
       </li>
 
       <li>
-        <Link to="/settings">
-          <Settings size={18} />
-          Settings
+        <Link to="/profile/edit">
+          <Edit size={18} />
+          Edit Profile
         </Link>
       </li>
 
