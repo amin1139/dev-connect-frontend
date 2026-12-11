@@ -41,7 +41,7 @@ const Navbar = () => {
       setShowLogout(false);
       navigate("/login");
     } catch (err) {
-      console.error(err);
+
     } finally {
       setLoggingOut(false);
     }

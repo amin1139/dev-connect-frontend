@@ -70,7 +70,7 @@ const Explore = () => {
   }
 
   const sendRequest = async (status, userId) => {
-    if (sending) return; // double call se bachne ke liye
+    if (sending) return;
     try {
       setSending(true);
       await axios.post(
@@ -80,10 +80,17 @@ const Explore = () => {
       );
       dispatch(removeFeedUser(userId));
     } catch (err) {
-      if (err.response?.status === 401) navigate("/login");
-      else console.log(err.response?.data?.message || err.message);
+      const code = err.response?.status;
+
+      if (code === 401) {
+        navigate("/login");
+      } else if (code === 409) {
+        // request pehle se exist karti hai, feed stale hai -> naya feed lao
+        await getFeed();
+      } else {
+      }
     } finally {
-      setSending(false); // success ho ya error, button wapas enable
+      setSending(false);
     }
   };
 

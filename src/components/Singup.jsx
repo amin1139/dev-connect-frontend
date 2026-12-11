@@ -183,8 +183,6 @@ export default function Signup() {
     }
   };
 
-  console.log(setErrors)
-
   return (
     <AuthLayout>
       <div className="relative flex min-h-screen items-center">

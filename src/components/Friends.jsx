@@ -69,9 +69,9 @@ const Friends = () => {
         withCredentials: true,
       });
       setFriends(list.data.friends);
-      console.log(list);
+
     } catch (err) {
-      console.log(err);
+
     } finally {
       setLoading(false);
     }
@@ -84,9 +84,9 @@ const Friends = () => {
         withCredentials: true,
       });
       setRequestList(list?.data?.data);
-      console.log(list);
+
     } catch (err) {
-      console.log(err);
+
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,6 @@ const Friends = () => {
         status === "accepted" ? "Request accepted" : "Request rejected",
       );
     } catch (err) {
-      console.log(err);
       // error par list se user nahi hatega
       showToast(
         "error",
