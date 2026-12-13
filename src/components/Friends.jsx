@@ -2,7 +2,8 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
 import ListSkeleton from "./Skeleton";
-import { Users, Check, X, Inbox } from "lucide-react";
+import { Users, Check, X, Inbox, MessageSquare } from "lucide-react";
+import { Link } from "react-router";
 
 const Avatar = ({ user }) =>
   user?.photoURL ? (
@@ -39,7 +40,7 @@ const Skills = ({ skills = [] }) => (
   </div>
 );
 
-const UserRow = ({ user, actions }) => (
+const UserRow = ({ user, actions, chatbtn }) => (
   <li className="flex items-center gap-4 rounded-box border border-base-content/10 bg-base-200/60 p-4 transition hover:border-primary/40 hover:bg-base-200">
     <Avatar user={user} />
     <div className="min-w-0 flex-1">
@@ -51,9 +52,20 @@ const UserRow = ({ user, actions }) => (
       </p>
       <Skills skills={user?.skill} />
     </div>
+    {chatbtn && (
+      <Link to={`/chat/${user._id}`} state={{ user: user }}>
+        <button
+          className="btn btn-primary btn-sm"
+          aria-label="Chat"
+        >
+          <MessageSquare size={16} />
+        </button>
+      </Link>
+    )}
     {actions}
   </li>
 );
+
 
 const Friends = () => {
   const [friends, setFriends] = useState([]);
@@ -68,10 +80,8 @@ const Friends = () => {
       const list = await axios.get(`${BASE_URL}/user/friends`, {
         withCredentials: true,
       });
-      setFriends(list.data.friends);
-
+      setFriends(list.data.friends ?? []);
     } catch (err) {
-
     } finally {
       setLoading(false);
     }
@@ -83,10 +93,8 @@ const Friends = () => {
       const list = await axios.get(`${BASE_URL}/user/requests/received`, {
         withCredentials: true,
       });
-      setRequestList(list?.data?.data);
-
+      setRequestList(list?.data?.data ?? []);
     } catch (err) {
-
     } finally {
       setLoading(false);
     }
@@ -162,7 +170,7 @@ const Friends = () => {
         ) : (
           <ul className="space-y-3">
             {friends.map((f) => (
-              <UserRow key={f._id} user={f} />
+              <UserRow key={f._id} user={f} chatbtn={true} />
             ))}
           </ul>
         )
@@ -192,6 +200,7 @@ const Friends = () => {
                   </button>
                 </div>
               }
+              chatbtn={false}
             />
           ))}
         </ul>

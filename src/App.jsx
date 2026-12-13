@@ -8,6 +8,8 @@ import Explore from "./components/Explore"
 import { EditProfile } from "./components/EditProfile";
 import Friends from "./components/Friends";
 import Profile from "./components/Profile";
+import Chat from "./components/Chat";
+import ChatList from "./components/ChatList";
 
 export default function App() {
   return (
@@ -22,7 +24,8 @@ export default function App() {
             <Route path="profile/edit" element={<EditProfile/>}></Route>
             <Route path="friends" element={<Friends/>}></Route>
             <Route path="profile" element={<Profile/>}></Route>
-
+            <Route path="chat" element={<ChatList/>}></Route>
+            <Route path="chat/:targetUser" element={<Chat/>}></Route>
           </Route>
 
           <Route path="/login" element={<Login />}></Route>
