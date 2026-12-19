@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router"; // useLocation add kiya
+import { useEffect, Suspense } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import Navbar from "./Navbar";
@@ -25,7 +25,6 @@ function Body() {
       } catch (err) {
         if (err.response?.status === 401) {
           navigate("/login");
-        } else {
         }
       }
     };
@@ -40,7 +39,15 @@ function Body() {
         key={pathname}
         className="page-enter min-h-0 flex-1 overflow-y-auto pb-28 sm:pb-0"
       >
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="flex justify-center p-10">
+              <span className="loading loading-spinner loading-lg text-primary" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
       <BottomNav />
     </div>

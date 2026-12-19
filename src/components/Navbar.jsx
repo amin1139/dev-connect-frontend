@@ -8,11 +8,9 @@ import NavbarMenu from "./NavbarMenu";
 import ConfirmModal from "./ConfirmModal";
 import { removeUser } from "../utils/userSlice";
 import { NAV_LINKS } from "../utils/navLinks";
-import { BASE_URL } from "../utils/constants";
+import { BASE_URL, FALLBACK_AVATAR } from "../utils/constants";
 import { clearFeed } from "../utils/exploreSlice";
 
-const FALLBACK_AVATAR =
-  "https://res.cloudinary.com/u6vvenqq/image/upload/f_auto,q_auto/Gemini_Generated_Image_iv18iiiv18iiiv18";
 
 const Navbar = () => {
   const user = useSelector((store) => store.user);

@@ -49,6 +49,8 @@ const UserCard = ({ user, depth = 0 }) => {
         <img
           src={photoURL}
           alt={firstName}
+          fetchPriority={depth === 0 ? "high" : "auto"}
+          decoding="async"
           draggable={false}
           className="h-full w-full select-none object-cover"
         />
