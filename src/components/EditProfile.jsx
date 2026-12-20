@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
 import axios from "axios";
-import { AlertCircle, Check, Loader2, Pencil, Upload, X } from "lucide-react";
+import { AlertCircle, Check, Loader2, Pencil, X } from "lucide-react";
 import { addUser } from "../utils/userSlice";
 import { BASE_URL, FALLBACK_AVATAR } from "../utils/constants";
 import {
@@ -11,6 +11,7 @@ import {
   validateEditProfile,
   validateSkill,
 } from "../utils/validation";
+import PhotoUploader from "../components/PhotoUploader";
 
 const SKILL_SUGGESTIONS = [
   "React",
@@ -23,11 +24,11 @@ const SKILL_SUGGESTIONS = [
   "Tailwind CSS",
   "Python",
   "Git",
-  "c", 
-  "linux", 
-  "git", 
-  "kernel", 
-  "shell"
+  "c",
+  "linux",
+  "git",
+  "kernel",
+  "shell",
 ];
 const VISIBLE_SUGGESTIONS = 100;
 
@@ -37,7 +38,8 @@ const VISIBLE_SUGGESTIONS = 100;
 
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 
-const sameList = (a, b) => a.length === b.length && a.every((s, i) => s === b[i]);
+const sameList = (a, b) =>
+  a.length === b.length && a.every((s, i) => s === b[i]);
 
 // API user -> form state (everything is a string except `skills`)
 const toFormValues = (user) => ({
@@ -130,7 +132,11 @@ function Field({ label, id, error, children }) {
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-error">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 text-xs text-error"
+        >
           {error}
         </p>
       )}
@@ -174,12 +180,16 @@ function ProfileForm({ user }) {
   const patch = buildPatch(values, initial);
   const loading = status.state === "loading";
   const canSave =
-    Object.keys(patch).length > 0 && Object.keys(errors).length === 0 && !loading;
+    Object.keys(patch).length > 0 &&
+    Object.keys(errors).length === 0 &&
+    !loading;
 
   const setField = (name, value) => {
     setValues((v) => ({ ...v, [name]: value }));
     // an old success/error message is about the previous save, not this edit
-    setStatus((s) => (s.state === "loading" ? s : { state: "idle", message: "" }));
+    setStatus((s) =>
+      s.state === "loading" ? s : { state: "idle", message: "" },
+    );
   };
   const touch = (name) => setTouched((t) => ({ ...t, [name]: true }));
   const fieldError = (name) => (touched[name] ? errors[name] : "");
@@ -240,9 +250,11 @@ function ProfileForm({ user }) {
   /* ------------------------------ preview ---------------------------- */
 
   const photoInput = values.photoURL.trim();
-  const photoCandidate = photoInput && !errors.photoURL ? photoInput : user.photoURL;
+  const photoCandidate =
+    photoInput && !errors.photoURL ? photoInput : user.photoURL;
   const hasPhoto = Boolean(photoCandidate) && photoCandidate !== failedPhoto;
-  const previewName = `${values.firstName} ${values.lastName}`.trim() || "Your name";
+  const previewName =
+    `${values.firstName} ${values.lastName}`.trim() || "Your name";
   const previewMeta = [
     values.age.trim() && `${values.age.trim()} years`,
     capitalize(values.gender),
@@ -251,6 +263,31 @@ function ProfileForm({ user }) {
     .join(" • ");
 
   /* ------------------------------ actions ---------------------------- */
+
+  const uploadPhoto = async (file) => {
+    const formData = new FormData();
+    formData.append("photo", file); // naam backend ke upload.single("photo") se match karta hai
+
+    try {
+      // Content-Type khud mat set karna, axios boundary ke saath khud laga deta hai
+      const res = await axios.post(`${BASE_URL}/profile/photo`, formData, {
+        withCredentials: true,
+      });
+      // DB me save ho chuka hai, Redux ko bhi update kar do
+      dispatch(addUser({ ...user, photoURL: res.data.photoURL }));
+      return res.data.photoURL;
+    } catch (err) {
+      if (err.response?.status === 401) {
+        navigate("/login");
+      }
+      throw new Error(getErrorMessage(err));
+    }
+  };
+
+  const handleUploaded = (url) => {
+    setFailedPhoto("");
+    setField("photoURL", url); // preview turant update, "Save changes" se DB me save
+  };
 
   const handleCancel = () => {
     // "default" = this is the first entry in history (e.g. page opened directly)
@@ -314,7 +351,9 @@ function ProfileForm({ user }) {
               </button>
             </div>
 
-            <h2 className="mt-4 break-words text-xl font-bold">{previewName}</h2>
+            <h2 className="mt-4 break-words text-xl font-bold">
+              {previewName}
+            </h2>
             {previewMeta && (
               <p className="mt-1 text-sm text-base-content/60">{previewMeta}</p>
             )}
@@ -336,16 +375,13 @@ function ProfileForm({ user }) {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowPhotoField((s) => !s)}
-              aria-expanded={showPhotoField}
-              aria-controls="photo-panel"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-bold transition hover:text-primary"
-            >
-              <Upload size={16} />
-              Upload new photo
-            </button>
+            <div className="mt-6">
+              <PhotoUploader
+                upload={uploadPhoto}
+                onUploaded={handleUploaded}
+                disabled={loading}
+              />
+            </div>
 
             {showPhotoField && (
               <div
@@ -381,16 +417,27 @@ function ProfileForm({ user }) {
           noValidate
           className="overflow-hidden rounded-2xl border border-base-content/10 bg-base-100"
         >
-          <Section title="Basic info" description="Your name and personal details.">
+          <Section
+            title="Basic info"
+            description="Your name and personal details."
+          >
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="First name" id="firstName" error={fieldError("firstName")}>
+              <Field
+                label="First name"
+                id="firstName"
+                error={fieldError("firstName")}
+              >
                 <input
                   {...bind("firstName")}
                   autoComplete="given-name"
                   className={inputClass(Boolean(fieldError("firstName")))}
                 />
               </Field>
-              <Field label="Last name" id="lastName" error={fieldError("lastName")}>
+              <Field
+                label="Last name"
+                id="lastName"
+                error={fieldError("lastName")}
+              >
                 <input
                   {...bind("lastName")}
                   autoComplete="family-name"
@@ -446,7 +493,9 @@ function ProfileForm({ user }) {
               <div className="mt-1.5 flex justify-between text-xs text-base-content/50">
                 <span>Keep it short and specific.</span>
                 <span
-                  className={values.bio.length > LIMITS.bio.max ? "text-error" : ""}
+                  className={
+                    values.bio.length > LIMITS.bio.max ? "text-error" : ""
+                  }
                 >
                   {values.bio.length}/{LIMITS.bio.max}
                 </span>
@@ -510,14 +559,20 @@ function ProfileForm({ user }) {
               </div>
 
               {(skillError || errors.skills) && (
-                <p id="skills-error" role="alert" className="mt-1.5 text-xs text-error">
+                <p
+                  id="skills-error"
+                  role="alert"
+                  className="mt-1.5 text-xs text-error"
+                >
                   {skillError || errors.skills}
                 </p>
               )}
 
               {suggestions.length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-base-content/60">Suggestions:</span>
+                  <span className="text-xs text-base-content/60">
+                    Suggestions:
+                  </span>
                   {suggestions.map((s) => (
                     <button
                       key={s}
@@ -535,7 +590,11 @@ function ProfileForm({ user }) {
           </Section>
 
           <footer className="flex flex-wrap items-center gap-x-4 gap-y-3 px-6 py-5">
-            <div className="min-h-5 flex-1 text-sm" role="status" aria-live="polite">
+            <div
+              className="min-h-5 flex-1 text-sm"
+              role="status"
+              aria-live="polite"
+            >
               {status.state === "success" && (
                 <p className="flex items-center gap-2 text-success">
                   <Check size={16} /> {status.message}
@@ -543,7 +602,8 @@ function ProfileForm({ user }) {
               )}
               {status.state === "error" && (
                 <p className="flex items-center gap-2 text-error">
-                  <AlertCircle size={16} className="shrink-0" /> {status.message}
+                  <AlertCircle size={16} className="shrink-0" />{" "}
+                  {status.message}
                 </p>
               )}
             </div>

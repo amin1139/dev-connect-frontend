@@ -1,4 +1,6 @@
-import validator from "validator";
+import isEmail from "validator/lib/isEmail";
+import isStrongPassword from "validator/lib/isStrongPassword";
+import isURL from "validator/lib/isURL";
 
 /* ------------------------------------------------------------------ */
 /*  Shared validation for Sign Up and Edit Profile                     */
@@ -97,7 +99,7 @@ const RULES = {
 
   email: (v) => {
     const email = asText(v);
-    return email.length <= LIMITS.email.max && validator.isEmail(email)
+    return email.length <= LIMITS.email.max && isEmail(email)
       ? ""
       : "Enter a valid email address.";
   },
@@ -106,7 +108,7 @@ const RULES = {
   password: (v) =>
     typeof v === "string" &&
     v.length <= LIMITS.password.max &&
-    validator.isStrongPassword(v, PASSWORD_OPTIONS)
+    isStrongPassword(v, PASSWORD_OPTIONS)
       ? ""
       : PASSWORD_MESSAGE,
 
@@ -141,7 +143,7 @@ const RULES = {
     const url = asText(v);
     const valid =
       url.length <= LIMITS.photoURL.max &&
-      validator.isURL(url, {
+      isURL(url, {
         protocols: ["http", "https"],
         require_protocol: true,
         require_valid_protocol: true,
